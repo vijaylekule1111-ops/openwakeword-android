@@ -53,6 +53,11 @@ class OpenWakeWord private constructor(
         fun onDetected(score: Float)
     }
 
+    /** Optional callback for every model prediction, including scores below the detection threshold. */
+    fun interface OnScoreListener {
+        fun onScore(score: Float)
+    }
+
     // ------------------------------------------------------------------
     // Builder
     // ------------------------------------------------------------------
@@ -147,6 +152,7 @@ class OpenWakeWord private constructor(
     @Volatile private var isRunning = false
 
     private var listener: OnDetectionListener? = null
+    @Volatile private var scoreListener: OnScoreListener? = null
     private var lastDetectionTime = 0L
     private var predictionCount = 0
 
@@ -168,6 +174,11 @@ class OpenWakeWord private constructor(
      * The [listener] is called on the **main thread** each time the wake word is detected.
      * Requires `RECORD_AUDIO` permission.
      */
+    /** Receive confidence scores for every completed prediction, even below the threshold. */
+    fun setScoreListener(listener: OnScoreListener?) {
+        scoreListener = listener
+    }
+
     fun start(listener: OnDetectionListener) {
         if (isRunning) return
         this.listener = listener
@@ -216,6 +227,7 @@ class OpenWakeWord private constructor(
         melSpecSession = null
         ortEnv = null
         listener = null
+        scoreListener = null
     }
 
     // ------------------------------------------------------------------
@@ -342,6 +354,9 @@ class OpenWakeWord private constructor(
                 for (i in fStart until featureBuffer.size) features.add(featureBuffer[i])
 
                 val score = runWakeWordModel(features)
+                scoreListener?.let { callback ->
+                    mainHandler.post { callback.onScore(score) }
+                }
                 if (score >= threshold) {
                     val now = System.currentTimeMillis()
                     if (now - lastDetectionTime > debounceMs) {
