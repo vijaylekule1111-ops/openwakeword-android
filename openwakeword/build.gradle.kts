@@ -38,14 +38,14 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "com.github.msnilsen"
+                groupId = "com.github.vijaylekule1111-ops"
                 artifactId = "openwakeword-android"
                 version = findProperty("VERSION_NAME")?.toString() ?: "0.1.0"
 
                 pom {
                     name.set("openWakeWord Android")
                     description.set("Kotlin/Android port of openWakeWord — on-device wake word detection using ONNX Runtime")
-                    url.set("https://github.com/msnilsen/openwakeword-android")
+                    url.set("https://github.com/vijaylekule1111-ops/openwakeword-android")
                     licenses {
                         license {
                             name.set("Apache License 2.0")
